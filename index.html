@@ -1,0 +1,543 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>Calculadora Glass | Azul Claro</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            min-height: 100vh;
+            background: linear-gradient(135deg, #d4eaff 0%, #b8d9f5 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, 'Roboto', 'Helvetica Neue', sans-serif;
+            padding: 1.5rem;
+        }
+
+        /* Container principal - efeito vidro suave */
+        .calculator-glass {
+            max-width: 420px;
+            width: 100%;
+            background: rgba(255, 255, 255, 0.4);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-radius: 2.5rem;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.08), 0 0 0 1px rgba(255, 255, 255, 0.6) inset;
+            padding: 1.8rem;
+            transition: all 0.2s ease;
+        }
+
+        /* Cabeçalho minimalista */
+        .calculator-header {
+            margin-bottom: 1.5rem;
+            text-align: center;
+        }
+
+        .calculator-header h1 {
+            font-size: 1.4rem;
+            font-weight: 500;
+            color: #2c5a7a;
+            letter-spacing: -0.3px;
+            background: rgba(255,255,255,0.5);
+            display: inline-block;
+            padding: 0.3rem 1rem;
+            border-radius: 2rem;
+            backdrop-filter: blur(4px);
+            font-weight: 500;
+        }
+
+        /* Display área */
+        .display-area {
+            margin-bottom: 1.8rem;
+        }
+
+        .expression-hint {
+            text-align: right;
+            font-size: 0.75rem;
+            color: #5a8bb3;
+            margin-bottom: 0.5rem;
+            padding-right: 0.5rem;
+            min-height: 1.2rem;
+            letter-spacing: 0.3px;
+        }
+
+        .display {
+            width: 100%;
+            background: rgba(255, 255, 255, 0.7);
+            border: 1px solid rgba(255, 255, 255, 0.8);
+            border-radius: 1.8rem;
+            padding: 1.2rem 1.5rem;
+            font-size: 2.2rem;
+            font-weight: 500;
+            text-align: right;
+            color: #1a4d6f;
+            font-family: 'Segoe UI', 'SF Mono', monospace;
+            outline: none;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.02), inset 0 1px 2px rgba(0,0,0,0.02);
+            transition: all 0.2s;
+            letter-spacing: 1px;
+        }
+
+        .display:focus {
+            border-color: #9bc5e8;
+            background: rgba(255, 255, 255, 0.85);
+        }
+
+        /* Grade de botões */
+        .buttons-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 12px;
+        }
+
+        /* Botões com efeito vidro toque suave */
+        .btn {
+            background: rgba(255, 255, 255, 0.55);
+            border: 1px solid rgba(255, 255, 255, 0.7);
+            border-radius: 1.5rem;
+            padding: 1rem 0;
+            font-size: 1.3rem;
+            font-weight: 500;
+            color: #2c6b9e;
+            cursor: pointer;
+            transition: all 0.18s ease;
+            backdrop-filter: blur(4px);
+            font-family: 'Segoe UI', system-ui;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.02);
+        }
+
+        .btn:active {
+            transform: scale(0.96);
+            background: rgba(255, 255, 255, 0.8);
+            box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+        }
+
+        /* Botões especiais com tons suaves */
+        .btn-operator {
+            background: rgba(200, 225, 245, 0.65);
+            color: #1e6a9f;
+            font-weight: 600;
+        }
+
+        .btn-clear {
+            background: rgba(235, 245, 255, 0.7);
+            color: #5f8bb3;
+        }
+
+        .btn-equals {
+            background: #7fb4d9;
+            border: none;
+            color: white;
+            font-weight: 600;
+            font-size: 1.4rem;
+            box-shadow: 0 4px 12px rgba(100, 150, 200, 0.2);
+            grid-column: span 2;
+        }
+
+        .btn-equals:active {
+            background: #6ba0c7;
+            transform: scale(0.97);
+        }
+
+        .btn-zero {
+            grid-column: span 1;
+        }
+
+        /* Botão de backspace */
+        .btn-back {
+            font-size: 1.2rem;
+        }
+
+        /* Responsividade */
+        @media (max-width: 480px) {
+            .calculator-glass {
+                padding: 1.2rem;
+            }
+            .buttons-grid {
+                gap: 10px;
+            }
+            .btn {
+                padding: 0.8rem 0;
+                font-size: 1.1rem;
+                border-radius: 1.2rem;
+            }
+            .display {
+                font-size: 1.8rem;
+                padding: 1rem 1.2rem;
+            }
+            .calculator-header h1 {
+                font-size: 1.2rem;
+            }
+        }
+
+        @media (max-width: 380px) {
+            .buttons-grid {
+                gap: 8px;
+            }
+            .btn {
+                font-size: 1rem;
+                padding: 0.7rem 0;
+            }
+            .btn-equals {
+                font-size: 1.2rem;
+            }
+        }
+
+        /* Toque suave - hover apenas para desktop */
+        @media (hover: hover) {
+            .btn:hover {
+                background: rgba(255, 255, 255, 0.75);
+                transform: translateY(-1px);
+                border-color: rgba(255,255,255,0.9);
+            }
+            .btn-operator:hover {
+                background: rgba(180, 215, 245, 0.8);
+            }
+            .btn-equals:hover {
+                background: #8cc1e4;
+                box-shadow: 0 6px 14px rgba(80, 130, 180, 0.25);
+            }
+        }
+
+        /* Rodapé leve */
+        .footer-note {
+            margin-top: 1.2rem;
+            text-align: center;
+            font-size: 0.65rem;
+            color: #6d93b5;
+            letter-spacing: 0.5px;
+            border-top: 1px solid rgba(255,255,255,0.5);
+            padding-top: 1rem;
+        }
+    </style>
+</head>
+<body>
+
+<div class="calculator-glass">
+    <div class="calculator-header">
+        <h1>✨ calculadora glass</h1>
+    </div>
+
+    <div class="display-area">
+        <div class="expression-hint" id="previewHint"> </div>
+        <input type="text" id="mainDisplay" class="display" placeholder="0" disabled value="0">
+    </div>
+
+    <div class="buttons-grid">
+        <!-- Linha 1 -->
+        <button class="btn btn-clear" id="clearBtn">AC</button>
+        <button class="btn btn-back btn-operator" id="backBtn">⌫</button>
+        <button class="btn btn-operator" id="percentBtn">%</button>
+        <button class="btn btn-operator" id="divideBtn">÷</button>
+
+        <!-- Linha 2 -->
+        <button class="btn" id="btn7">7</button>
+        <button class="btn" id="btn8">8</button>
+        <button class="btn" id="btn9">9</button>
+        <button class="btn btn-operator" id="multiplyBtn">×</button>
+
+        <!-- Linha 3 -->
+        <button class="btn" id="btn4">4</button>
+        <button class="btn" id="btn5">5</button>
+        <button class="btn" id="btn6">6</button>
+        <button class="btn btn-operator" id="minusBtn">−</button>
+
+        <!-- Linha 4 -->
+        <button class="btn" id="btn1">1</button>
+        <button class="btn" id="btn2">2</button>
+        <button class="btn" id="btn3">3</button>
+        <button class="btn btn-operator" id="plusBtn">+</button>
+
+        <!-- Linha 5 -->
+        <button class="btn" id="btn0">0</button>
+        <button class="btn" id="dotBtn">.</button>
+        <button class="btn btn-equals" id="equalBtn">=</button>
+    </div>
+    <div class="footer-note">
+        toque suave · vidro translúcido
+    </div>
+</div>
+
+<script>
+    // ======================== ESTADO DA CALCULADORA ========================
+    let currentExpression = '';     // expressão matemática em string (ex: "12+3*4")
+    let lastResult = null;          // último resultado calculado
+    let justEvaluated = false;      // true logo após pressionar "="
+    
+    const mainDisplay = document.getElementById('mainDisplay');
+    const previewHint = document.getElementById('previewHint');
+    
+    // Atualiza a interface (display principal + dica)
+    function updateUI() {
+        if (currentExpression === '') {
+            mainDisplay.value = '0';
+            previewHint.innerHTML = ' ';
+        } else {
+            // mostra a expressão atual no campo principal
+            mainDisplay.value = currentExpression;
+            // preview com a expressão atual (opcional, apenas para suavidade)
+            let previewText = currentExpression.length > 24 ? currentExpression.slice(0, 22) + '…' : currentExpression;
+            previewHint.innerHTML = previewText ? `📱 ${previewText}` : ' ';
+        }
+    }
+    
+    // Limpeza total (reset completo)
+    function fullClear() {
+        currentExpression = '';
+        lastResult = null;
+        justEvaluated = false;
+        updateUI();
+    }
+    
+    // Verifica se um caractere é operador matemático básico ( + - × ÷ % )
+    function isOperator(char) {
+        return char === '+' || char === '-' || char === '×' || char === '÷' || char === '%';
+    }
+    
+    // Adicionar valor à expressão com lógica profissional e suave
+    function addToExpression(value) {
+        // Se acabamos de calcular "=" e o usuário digita algo
+        if (justEvaluated) {
+            // Se o valor é um operador, usamos o último resultado como início da nova expressão
+            if (isOperator(value)) {
+                if (lastResult !== null && typeof lastResult === 'number' && isFinite(lastResult)) {
+                    currentExpression = lastResult.toString() + value;
+                    justEvaluated = false;
+                    lastResult = null;
+                    updateUI();
+                    return;
+                } else {
+                    fullClear();
+                    if (value !== '') currentExpression = value;
+                    updateUI();
+                    return;
+                }
+            } else {
+                // Novo número: reinicia a expressão
+                fullClear();
+                currentExpression = value;
+                justEvaluated = false;
+                updateUI();
+                return;
+            }
+        }
+        
+        // Prevenir múltiplos pontos decimais no mesmo número
+        if (value === '.') {
+            // encontra o último número na expressão
+            const lastNumberMatch = currentExpression.match(/(\d+(?:\.\d+)?)$/);
+            if (lastNumberMatch && lastNumberMatch[0].includes('.')) {
+                return; // já existe ponto decimal no número atual
+            }
+            // se expressão estiver vazia, adiciona "0."
+            if (currentExpression === '') {
+                currentExpression = '0.';
+                updateUI();
+                return;
+            }
+        }
+        
+        // Prevenir operadores consecutivos: se o último caractere já é um operador, substitui pelo novo (mais natural)
+        if (isOperator(value)) {
+            if (currentExpression === '') {
+                // não inicia com operador a menos que seja menos unário? porém não permitimos para manter limpo
+                if (value === '-') {
+                    currentExpression = '-';
+                    updateUI();
+                }
+                return;
+            }
+            const lastChar = currentExpression[currentExpression.length - 1];
+            if (isOperator(lastChar)) {
+                // substitui operador anterior pelo novo
+                currentExpression = currentExpression.slice(0, -1) + value;
+                updateUI();
+                return;
+            }
+        }
+        
+        // Impedir % no início ou após operador sem número? Deixaremos a lógica padrão mas % é operador pós-fixo
+        // Regra adicional: se value for '%' e o último caractere for operador, evita
+        if (value === '%') {
+            if (currentExpression === '') return;
+            const lastChar = currentExpression[currentExpression.length - 1];
+            if (isOperator(lastChar)) return;
+        }
+        
+        // Adiciona normalmente
+        currentExpression += value;
+        updateUI();
+    }
+    
+    // Converte a expressão atual para uma string compatível com JavaScript (substitui × por *, ÷ por /)
+    // E também lida com o operador de porcentagem de forma inteligente
+    function parseAndEvaluate() {
+        if (currentExpression.trim() === '') return;
+        
+        try {
+            let expr = currentExpression;
+            // Substituir símbolos visuais
+            expr = expr.replace(/×/g, '*').replace(/÷/g, '/');
+            
+            // Tratamento especial para porcentagem: converte x% em (x/100) e também padrão como 50%+20
+            // Resolve porcentagem de forma intuitiva: "50%+10" => (50/100)+10, mas também tratamos "50% de 200"? 
+            // Vamos adotar regra simples: qualquer número seguido de % será convertido para (numero/100)
+            // Ex: 20%+5 => (20/100)+5, 100*30% => 100*(30/100)
+            // Regex para encontrar padrões como 123% ou 45.6% e substituir por (123/100)
+            expr = expr.replace(/(\d+(?:\.\d+)?)%/g, (match, num) => {
+                let numberVal = parseFloat(num);
+                return `(${numberVal}/100)`;
+            });
+            
+            // Prevenir expressões vazias ou inválidas
+            if (expr.trim() === '') throw new Error('Vazio');
+            
+            // Validação de segurança: apenas caracteres numéricos, operadores, parênteses e pontos
+            if (!/^[\d\s+\-*/%.()]+$/.test(expr)) {
+                throw new Error('Caractere inválido');
+            }
+            
+            // Usar Function para avaliação segura (melhor que eval)
+            const resultFn = new Function(`'use strict'; return (${expr})`);
+            let rawResult = resultFn();
+            
+            if (typeof rawResult !== 'number' || isNaN(rawResult) || !isFinite(rawResult)) {
+                throw new Error('Erro matemático');
+            }
+            
+            // Arredondamento elegante (máximo 8 casas decimais)
+            let finalResult = parseFloat(rawResult.toFixed(8));
+            lastResult = finalResult;
+            currentExpression = finalResult.toString();
+            justEvaluated = true;
+            updateUI();
+            
+            // dica temporária
+            previewHint.innerHTML = `✅ = ${finalResult}`;
+            setTimeout(() => {
+                if (justEvaluated && currentExpression === finalResult.toString()) {
+                    previewHint.innerHTML = currentExpression.length > 22 ? currentExpression.slice(0,20)+'…' : currentExpression;
+                }
+            }, 1800);
+        } catch (error) {
+            // Em caso de erro, mostrar mensagem amigável e reset após breve pausa
+            currentExpression = '';
+            mainDisplay.value = 'error';
+            previewHint.innerHTML = '⚠️ toque AC para recomeçar';
+            justEvaluated = true;
+            lastResult = null;
+            setTimeout(() => {
+                if (mainDisplay.value === 'error') {
+                    fullClear();
+                }
+            }, 1300);
+        }
+    }
+    
+    // Função backspace: apaga último caractere com cuidado
+    function backspace() {
+        if (justEvaluated) {
+            // se está mostrando um resultado e usuário quer apagar, reseta tudo
+            fullClear();
+            return;
+        }
+        if (currentExpression.length > 0) {
+            currentExpression = currentExpression.slice(0, -1);
+            updateUI();
+        } else {
+            fullClear();
+        }
+    }
+    
+    // Função para porcentagem rápida (adiciona % no final da expressão ou calcula % do último número)
+    function addPercentage() {
+        if (justEvaluated) {
+            fullClear();
+        }
+        if (currentExpression === '') return;
+        // Adiciona o símbolo % ao final (a lógica de avaliação vai interpretar corretamente)
+        // Evitar adicionar % após operador ou ponto
+        const lastChar = currentExpression[currentExpression.length - 1];
+        if (isOperator(lastChar) || lastChar === '.') return;
+        currentExpression += '%';
+        updateUI();
+    }
+    
+    // ======================== EVENTOS DOS BOTÕES ========================
+    function setupButtons() {
+        document.getElementById('clearBtn').addEventListener('click', () => fullClear());
+        document.getElementById('backBtn').addEventListener('click', () => backspace());
+        document.getElementById('percentBtn').addEventListener('click', () => addPercentage());
+        document.getElementById('divideBtn').addEventListener('click', () => addToExpression('÷'));
+        document.getElementById('multiplyBtn').addEventListener('click', () => addToExpression('×'));
+        document.getElementById('minusBtn').addEventListener('click', () => addToExpression('-'));
+        document.getElementById('plusBtn').addEventListener('click', () => addToExpression('+'));
+        document.getElementById('equalBtn').addEventListener('click', () => parseAndEvaluate());
+        document.getElementById('dotBtn').addEventListener('click', () => addToExpression('.'));
+        
+        // números de 0 a 9
+        for (let i = 0; i <= 9; i++) {
+            const btn = document.getElementById(`btn${i}`);
+            if (btn) {
+                btn.addEventListener('click', () => addToExpression(i.toString()));
+            }
+        }
+    }
+    
+    // ======================== SUPORTE A TECLADO ========================
+    function handleKeyboard(e) {
+        const key = e.key;
+        // números
+        if (/^[0-9]$/.test(key)) {
+            addToExpression(key);
+            e.preventDefault();
+        } else if (key === '.') {
+            addToExpression('.');
+            e.preventDefault();
+        } else if (key === '+' || key === '-') {
+            addToExpression(key);
+            e.preventDefault();
+        } else if (key === '*') {
+            addToExpression('×');
+            e.preventDefault();
+        } else if (key === '/') {
+            addToExpression('÷');
+            e.preventDefault();
+        } else if (key === '%') {
+            addPercentage();
+            e.preventDefault();
+        } else if (key === 'Enter') {
+            parseAndEvaluate();
+            e.preventDefault();
+        } else if (key === 'Backspace') {
+            backspace();
+            e.preventDefault();
+        } else if (key === 'Escape' || key === 'Delete') {
+            fullClear();
+            e.preventDefault();
+        }
+    }
+    
+    // Inicialização
+    function init() {
+        setupButtons();
+        fullClear();
+        document.addEventListener('keydown', handleKeyboard);
+        // pequena correção visual: qualquer clique no display não atrapalha
+        mainDisplay.addEventListener('focus', () => {});
+    }
+    
+    init();
+</script>
+</body>
+</html>
